@@ -42,4 +42,29 @@ class HomeController extends Controller
             'message' => "Message created and job dispatched.",
         ]);
     }
+
+    public function deleteMessage($id): JsonResponse {
+        $message = Message::find($id);
+
+        if (!$message) {
+            return response()->json([
+                'success' => false,
+                'message' => "Message not found.",
+            ], 404);
+        }
+
+        if ($message->user_id !== auth()->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => "Unauthorized to delete this message.",
+            ], 403);
+        }
+
+        $message->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => "Message deleted successfully.",
+        ]);
+    }
 }
